@@ -1125,8 +1125,22 @@ Most major managed Kubernetes services enable KMS v2 by default or offer native 
 - **Cloud Providers:** Amazon EKS, Azure Kubernetes Service (AKS), and Google Kubernetes Engine (GKE). 
 - **Self-Managed / Enterprise:** **HashiCorp Vault** (`vault-kube-kms`) and hardware security modules like **Thales CipherTrust**.
 
-### **77. What is AWS IAM Session Policies?**
-**Answer:** Advanced policies passed when programmatically assuming an IAM role to further restrict the permissions granted by the role's identity-based policy for that specific session.
+### **34. What is AWS IAM Session Policies?**
+**Answer:**
+
+**AWS IAM Session Policies** are **inline policies that you pass dynamically when creating a temporary session for an IAM role or federated user to further restrict the session's effective permissions**. They do not grant permissions on their own; instead, a session's allowed actions are the intersection of the underlying identity-based policies and the session policy (with any explicit deny overriding an allow). 
+
+#### How Session Policies Work
+
+- **Intersection model:** If a role has broad permissions, passing a session policy limits the temporary session to only actions allowed by both the role's policies and the session policy. 
+- **Programmatic passing:** You pass them when calling AWS Security Token Service (STS) operations such as `AssumeRole`, `AssumeRoleWithSAML`, `AssumeRoleWithWebIdentity`, or `GetFederationToken`.
+- **Comparison to other guardrails:** Session policies apply to a specific temporary session, whereas permissions boundaries apply to IAM users or roles, and Service Control Policies (SCPs) apply to AWS accounts or organizational units. 
+
+#### Common Usage Examples
+
+- **Avoiding role sprawl:** Multiple users or workloads can share one IAM role while receiving narrower, per-session permissions without creating separate roles for every variation. 
+- **Scoped S3 or resource access:** A session can be restricted to a specific Amazon S3 prefix or directory while using a shared role.
+- **Service integrations:** Services such as Amazon EKS Pod Identity and AWS HealthOmics can apply session policies to scope down permissions for pods or individual workflow runs.
 
 ### **78. What is Confused Deputy Problem in Cloud IAM?**
 **Answer:** A security issue where an entity that doesn't have permission to perform an action coerces a privileged service into performing it (mitigated using `sts:ExternalId` in IAM trust policies).
