@@ -1161,63 +1161,27 @@ By default, web browsers enforce the **Same-Origin Policy**, which blocks script
 - **Third-party integrations:** A website fetching public JSON data or fonts from an external service or CDN.
 - **Canvas and WebGL:** Reading pixel data from cross-origin images or video frames drawn onto an HTML `<canvas>` or used in WebGL textures.
 
-### **84. What is SameSite Cookie Attribute (`Strict`, `Lax`, `None`)?**
-**Answer:** Protects against Cross-Site Request Forgery (CSRF) by controlling whether cookies are sent with cross-site requests.
+### **36. What is Server Name Indication (SNI)?**
+**Answer:** 
 
-### **85. What is Linux Capabilities Dropping in Containers?**
-**Answer:** Explicitly stripping POSIX capabilities (`--cap-drop=ALL`) from container processes to prevent kernel exploitation during escapes.
+**Server Name Indication (SNI)** is **an extension to the Transport Layer Security (TLS) protocol that lets a client specify the target website's hostname at the start of the TLS handshake**. This allows a single server or IP address to host multiple HTTPS websites, each with its own unique TLS/SSL certificate. 
 
-### **86. What is Linux Seccomp (Secure Computing Mode) BPF Filter?**
-**Answer:** Using Berkeley Packet Filters to intercept and allow or deny system calls invoked by container processes (e.g., blocking `reboot`, `sys_chroot`).
+#### How SNI Works
 
-### **87. What is AppArmor Profile for Docker?**
-**Answer:** A Linux kernel security module enforcing filesystem path access restrictions, networking limits, and raw socket creation rules on container processes.
+- **ClientHello message:** When a browser or client connects to a server, it includes the requested domain name in the initial `ClientHello` handshake message.
+- **Certificate selection:** The server reads the hostname and selects the matching SSL/TLS certificate before encryption begins.
+- **Shared IP hosting:** Without SNI, a server had to pick a certificate before knowing which site was requested, typically requiring one IP address per HTTPS site. SNI solves this by enabling virtual hosting over a single IP address and port (such as port 443). 
 
-### **88. What is SELinux Mandatory Access Control (MAC)?**
-**Answer:** Assigns security labels (`system_u:system_r:container_t`) to processes and files, enforcing strict kernel authorization rules regardless of Linux root permissions.
+#### Common Usage Examples
 
-### **89. What is eBPF Falco Rule Syntax?**
-**Answer:** Declarative YAML rules defining matching conditions over kernel syscalls:
-```yaml
-- rule: Unauthorized Shell in Container
-  desc: Detect shell spawned inside production container
-  condition: container and proc.name in (bash, sh, zsh)
-  output: Shell spawned (user=%user.name pod=%k8s.pod.name)
-  priority: WARNING
-```
+- **Shared web hosting:** Multiple independent domains share one server and public IP address, each using its own certificate. 
+- **CDNs and reverse proxies:** Edge servers, load balancers (like HAProxy or Nginx), and Content Delivery Networks route traffic and pick certificates for thousands of sites on shared edge IPs. 
+- **Multi-tenant SaaS custom domains:** SaaS platforms serve many customer custom domains from a shared edge infrastructure, pairing each hostname with its own certificate. 
 
-### **90. What is BGP Route Hijacking?**
-**Answer:** An attacker falsely announcing ownership of IP address blocks to upstream BGP routers, intercepting or blackholing internet traffic (mitigated via RPKI).
+#### Related Terms and Privacy Notes
 
-### **91. What is Resource Public Key Infrastructure (RPKI)?**
-**Answer:** A cryptographic framework securing internet BGP routing by validating that an Autonomous System is authorized to announce specific IP address prefixes.
-
-### **92. What is Anycast BGP Routing in Cloudflare?**
-**Answer:** Multiple globally distributed edge servers announcing the exact same IP address via BGP, allowing client traffic to route to the topologically nearest data center.
-
-### **93. What is WireGuard VPN Protocol?**
-**Answer:** An ultra-fast, modern cryptographic VPN protocol running in Linux kernel-space using state-of-the-art cryptography (Curve25519, ChaCha20-Poly1305, BLAKE2s).
-
-### **94. What is IPsec ESP (Encapsulating Security Payload)?**
-**Answer:** An IPsec protocol providing data confidentiality, origin authentication, and anti-replay protection for IP network packets.
-
-### **95. What is IPsec IKEv2 (Internet Key Exchange)?**
-**Answer:** The protocol used to establish IPsec security associations (SAs), negotiating encryption algorithms and authenticating endpoints.
-
-### **96. What is Generic Routing Encapsulation (GRE)?**
-**Answer:** A tunneling protocol that encapsulates a wide variety of network-layer protocols inside virtual point-to-point links over IP networks.
-
-### **97. What is VXLAN (Virtual Extensible LAN)?**
-**Answer:** An overlay network encapsulation protocol that packages Layer 2 Ethernet frames inside Layer 4 UDP packets (port 4789), scaling network segmentation from 4,096 VLANs to 16 million VXLAN segments.
-
-### **98. What is Geneve Protocol in CNI Networking?**
-**Answer:** Generic Network Virtualization Encapsulation—a flexible network virtualization protocol used by Cilium and OVN to transmit metadata across overlay networks.
-
-### **99. What is Proxy Protocol (v1 and v2)?**
-**Answer:** A protocol prepending a header to TCP connections that conveys client connection information (real client source IP and port) across Layer 4 proxies (NLB/HAProxy) to backend servers.
-
-### **100. What is Server Name Indication (SNI)?**
-**Answer:** An extension to the TLS protocol where the client indicates the hostname it is connecting to in the `ClientHello` packet, allowing reverse proxies to serve multiple SSL certificates on a single IP address.
+- **Related concepts / alternatives:** Often discussed alongside the **HTTP Host header** (sent inside the encrypted HTTP request after the handshake), **SAN (Subject Alternative Name)** or **wildcard certificates**, and **domain fronting** (a technique that alters SNI/Host values to bypass network blocks). 
+- **Plaintext exposure & ECH:** Standard SNI is sent in cleartext during the handshake, meaning network observers can see the requested hostname. **Encrypted Client Hello (ECH)**—which succeeded earlier drafts like Encrypted SNI (ESNI)—encrypts sensitive `ClientHello` data, including the server name, when supported by both client and server.
 
 ### **101. What is TCP Keepalive?**
 **Answer:** Periodic probe packets sent over idle TCP connections to verify that the remote peer is still alive and prevent intermediate firewalls from dropping idle NAT entries.
