@@ -1059,11 +1059,38 @@ Network isolation alone is not enough once two clusters can route packets to eac
 - **Apply Kubernetes NetworkPolicies.** Default-deny cross-cluster ingress at the namespace level, explicitly allowing only required source pods and ports.
 - **Scope IAM and RBAC.** Use EKS Pod Identity or IAM Roles for Service Accounts (IRSA) alongside least-privilege RBAC so a compromised workload in one cluster cannot pivot into the other.
 
-### **70. What is Kubernetes Pod Security Standards (Privileged vs Baseline vs Restricted)?**
+### **32. What is Kubernetes Pod Security Standards (Privileged vs Baseline vs Restricted)?**
 **Answer:**
-- **Privileged:** Unrestricted; permits privileged containers, host networking, hostPath volumes.
-- **Baseline:** Minimally restrictive default preventing known privilege escalation vectors.
-- **Restricted:** Hardened standard mandating non-root execution, dropping all capabilities, read-only root filesystems, and seccomp profiles.
+
+**Kubernetes Pod Security Standards (PSS)** are three built-in security profiles—**Privileged**, **Baseline**, and **Restricted**—that **define progressively stricter rules for how Pods can run in a cluster**. They replaced the deprecated `PodSecurityPolicy` resource and are enforced at the namespace level using the built-in **Kubernetes Pod Security Admission** controller. 
+
+#### The Three Security Profiles
+
+The standards are cumulative, meaning each stricter level includes all the restrictions of the level below it. 
+
+- **Privileged (Unrestricted).** Imposes no restrictions on Pod configurations, allowing full host access, root execution, and known privilege escalations. As detailed in this [**Medium guide on the Privileged profile**](https://medium.com/@benson.philemon/pod-security-standards-privileged-profile-essential-knowledge-for-cks-exam-b87b4047f42c), it is meant exclusively for trusted, system-level infrastructure components like storage drivers, CNI network plugins, or node monitoring agents. 
+- **Baseline (Minimally Restrictive).** Blocks known privilege escalations while still permitting default, minimally configured Pods to run without modification. It prohibits privileged containers, host namespaces (`hostNetwork`, `hostPID`, `hostIPC`), `hostPath` volumes, and dangerous Linux capabilities, making it a practical starting point for standard or legacy applications. 
+- **Restricted (Heavily Restricted).** Enforces strict Pod hardening best practices to minimize the blast radius if a container is compromised. Beyond all Baseline rules, it requires containers to run as a non-root user, drop all Linux capabilities (except `NET_BIND_SERVICE` if needed), set `allowPrivilegeEscalation: false`, and use an approved `seccompProfile`. 
+
+#### Profile Comparison
+
+| **Security Control** | **Privileged** | **Baseline** | **Restricted** |
+|---|---|---|---|
+| **Privileged Containers** | Allowed | Forbidden | Forbidden |
+| **Host Namespaces (Network/PID/IPC)** | Allowed | Forbidden | Forbidden |
+| **HostPath Volumes** | Allowed | Forbidden | Forbidden |
+| **Running as Root (UID 0)** | Allowed | Allowed | Forbidden (must run as non-root) |
+| **Privilege Escalation** | Allowed | Allowed | Forbidden (`allowPrivilegeEscalation: false`) |
+| **Linux Capabilities** | All allowed | Restricted to a safe subset | Must drop `ALL` (only `NET_BIND_SERVICE` may be added) |
+| **Seccomp Profile** | Optional | Optional (must be safe if set) | Required (`RuntimeDefault` or `Localhost`) |
+
+#### How Enforcement Works
+
+You apply these standards to a namespace using specific labels (`pod-security.kubernetes.io/<MODE>: <LEVEL>`) across three modes:
+
+- **`enforce`:** Rejects any Pod that violates the chosen profile.
+- **`audit`:** Allows the Pod to run but records the violation in the cluster's audit logs. 
+- **`warn`:** Allows the Pod to run but displays a user-facing warning during creation.
 
 ---
 
