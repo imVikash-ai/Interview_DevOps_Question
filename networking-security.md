@@ -1142,23 +1142,24 @@ Most major managed Kubernetes services enable KMS v2 by default or offer native 
 - **Scoped S3 or resource access:** A session can be restricted to a specific Amazon S3 prefix or directory while using a shared role.
 - **Service integrations:** Services such as Amazon EKS Pod Identity and AWS HealthOmics can apply session policies to scope down permissions for pods or individual workflow runs.
 
-### **78. What is Confused Deputy Problem in Cloud IAM?**
-**Answer:** A security issue where an entity that doesn't have permission to perform an action coerces a privileged service into performing it (mitigated using `sts:ExternalId` in IAM trust policies).
+### **35. What is Cross-Origin Resource Sharing (CORS)?**
+**Answer:**
 
-### **79. What is Certificate Transparency (CT)?**
-**Answer:** An open framework of public, append-only logs recording all issued SSL/TLS certificates, preventing CAs from issuing fraudulent certificates secretly.
+**Cross-Origin Resource Sharing (CORS)** is **an HTTP-header-based browser mechanism that lets a server specify which external origins (domain, scheme, or port) are allowed to load its resources**. 
 
-### **80. What is OCSP Stapling (Online Certificate Status Protocol)?**
-**Answer:** A mechanism where the web server queries the CA periodically for certificate revocation status and attaches ("staples") the timestamped OCSP response directly to the TLS handshake, improving client speed and privacy.
+By default, web browsers enforce the **Same-Origin Policy**, which blocks scripts on one origin from reading data requested from a different origin. CORS safely relaxes this restriction when a server returns the right response headers. 
 
-### **81. What is HTTP Strict Transport Security (HSTS)?**
-**Answer:** A security response header (`Strict-Transport-Security: max-age=31536000; includeSubDomains; preload`) informing client browsers to communicate exclusively over HTTPS, blocking SSL stripping attacks.
+#### How It Works
 
-### **82. What is Content Security Policy (CSP)?**
-**Answer:** An HTTP header restricting the resources (scripts, images, stylesheets) that a browser is allowed to load, mitigating Cross-Site Scripting (XSS) and data injection attacks.
+- **Origin check:** When a browser makes a cross-origin request (such as via `fetch()` or `XMLHttpRequest`), it includes an `Origin` header showing where the request came from. 
+- **Server permission:** The target server replies with headers like `Access-Control-Allow-Origin` to name allowed origins (or `*` for any origin). 
+- **Preflight requests:** For certain non-simple requests (such as custom headers or methods like `PUT` or `DELETE`), the browser first sends an `OPTIONS` preflight request to check whether the server permits the actual request.
 
-### **83. What is Cross-Origin Resource Sharing (CORS)?**
-**Answer:** A browser security mechanism that uses HTTP headers (`Access-Control-Allow-Origin`) to allow or restrict resources requested on a web page from a different domain.
+#### Common Usage Examples
+
+- **Frontend-to-API calls:** A web app hosted at `https://example.com` calling a REST or GraphQL API at `https://example.com`.
+- **Third-party integrations:** A website fetching public JSON data or fonts from an external service or CDN.
+- **Canvas and WebGL:** Reading pixel data from cross-origin images or video frames drawn onto an HTML `<canvas>` or used in WebGL textures.
 
 ### **84. What is SameSite Cookie Attribute (`Strict`, `Lax`, `None`)?**
 **Answer:** Protects against Cross-Site Request Forgery (CSRF) by controlling whether cookies are sent with cross-site requests.
