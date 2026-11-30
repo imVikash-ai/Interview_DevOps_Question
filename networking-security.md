@@ -1092,27 +1092,38 @@ You apply these standards to a namespace using specific labels (`pod-security.ku
 - **`audit`:** Allows the Pod to run but records the violation in the cluster's audit logs. 
 - **`warn`:** Allows the Pod to run but displays a user-facing warning during creation.
 
----
+### **33. What is Kubernetes KMS v2 Provider?**
+**Answer:** 
 
-## 🔴 **Part 3: Advanced DevSecOps, Cryptography & Threat Detection (Questions 71–200)**
+The **Kubernetes KMS v2 provider** is the stable, modern mechanism used by the Kubernetes API server to encrypt sensitive resources (such as Secrets) at rest in `etcd` using an external Key Management Service (KMS).
 
-### **71. What is In-Toto Attestation Framework?**
-**Answer:** A framework for cryptographically certifying the chain of custody across the entire software supply chain, recording metadata at each step (source commit, build runner, test execution).
+Graduating to stable in Kubernetes v1.29, it replaced the deprecated KMS v1 provider to resolve major performance bottlenecks, reduce cloud KMS API costs, and simplify cryptographic key rotation. 
 
-### **72. What is Rekor Transparency Log?**
-**Answer:** A public, append-only, tamper-evident cryptographic Merkle tree ledger that records software supply chain metadata and Cosign signatures.
+#### How It Works
 
-### **73. What is Fulcio Certificate Authority?**
-**Answer:** A free, public Certificate Authority managed by Sigstore that issues short-lived (10-minute) X.509 certificates linked to OIDC identities (GitHub Actions).
+KMS v2 uses **envelope encryption** over a gRPC connection (via a UNIX domain socket) between the `kube-apiserver` and a local KMS plugin: 
 
-### **74. What is HashiCorp Vault Shamir's Secret Sharing?**
-**Answer:** Cryptographic algorithm that splits the master unseal key into $N$ key shares, requiring a minimum threshold of $M$ keys (e.g., 3 of 5) to reconstruct the master key and unseal Vault.
+1. **DEK Seed Generation.** On startup, the API server generates a local Data Encryption Key (DEK) seed and sends it to the KMS plugin. 
+2. **Remote Encryption.** The plugin uses a remote Key Encryption Key (KEK)—stored securely in a cloud provider like AWS KMS, Azure Key Vault, or HashiCorp Vault—to encrypt that DEK seed.
+3. **Local Key Derivation.** The API server caches the encrypted DEK seed and uses a local key derivation function (KDF) to generate single-use DEKs for encrypting individual resources before writing them to `etcd`. 
 
-### **75. What is Vault Auto-Unseal?**
-**Answer:** Automates unsealing HashiCorp Vault using cloud KMS services (AWS KMS, Azure Key Vault, Google Cloud KMS) without manual human key entry.
+Because the remote KMS is only called on server startup or when the KEK rotates, routine read/write operations do not require external network round-trips. 
 
-### **76. What is Kubernetes KMS v2 Provider?**
-**Answer:** High-performance encryption at rest API in Kubernetes 1.28+ that encrypts Secret resources in etcd using envelope encryption with cached DEKs.
+#### KMS v1 vs. KMS v2
+
+| **Feature** | **KMS v1 (Deprecated)** | **KMS v2 (Stable in v1.29+)** |
+|---|---|---|
+| **Remote KMS Calls** | Called for *every* Secret creation/update and during startup cache fills. | Called **only** at API server startup and upon KEK rotation. |
+| **Performance & Cost** | Slow cluster startups; prone to cloud API rate limits and high costs. | Near-local encryption speed; drastically lower external KMS costs. |
+| **Key Rotation** | Manual, multi-step, and error-prone. | Automatic detection via KEK version status endpoints; seamless DEK re-encryption. |
+| **Health Checks** | Required dummy encrypt/decrypt calls (incurring cloud billing). | Dedicated, lightweight gRPC status/health check endpoint. |
+
+#### Supported Platforms & Plugins
+
+Most major managed Kubernetes services enable KMS v2 by default or offer native integration, alongside self-hosted options: 
+
+- **Cloud Providers:** Amazon EKS, Azure Kubernetes Service (AKS), and Google Kubernetes Engine (GKE). 
+- **Self-Managed / Enterprise:** **HashiCorp Vault** (`vault-kube-kms`) and hardware security modules like **Thales CipherTrust**.
 
 ### **77. What is AWS IAM Session Policies?**
 **Answer:** Advanced policies passed when programmatically assuming an IAM role to further restrict the permissions granted by the role's identity-based policy for that specific session.
