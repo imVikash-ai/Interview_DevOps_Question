@@ -645,3 +645,23 @@ Normally, when you deploy a chart, Helm applies all the manifests to your cluste
 - `pre-upgrade`: Taking a database backup before upgrading an application to a newer version.
 - `post-install` / `post-upgrade`: Seeding a database with initial data or sending a Slack notification that a deployment succeeded.
 - `post-delete`: Cleaning up external resources or cleaning up persistent volumes that are not automatically removed by Kubernetes.
+
+### **58. What is difference between kubectl apply and kubectl create?**
+**Answer:**
+**`kubectl apply` updates existing resources or creates them if they don't exist (declarative), whereas `kubectl create` only creates brand-new resources and fails with an error if the resource already exists (imperative).**
+
+Here is how they compare across key workflows:
+
+| **Feature** | **`kubectl apply`** | **`kubectl create`** |
+|---|---|---|
+| **Management Approach** | **Declarative** (you define the desired end state). | **Imperative** (you tell Kubernetes to execute a specific action). |
+| **If Resource Exists** | Updates/patches the live object with your new changes. | Fails with an `AlreadyExists` error. |
+| **Configuration Tracking** | Adds a `last-applied-configuration` annotation to track changes over time. | Does not track configuration history for future diffs. |
+| **Input Sources** | Requires a configuration file (`-f file.yaml`) or directory. | Works with files (`-f`) or directly via CLI flags (e.g., `kubectl create deployment`). |
+| **Best Used For** | Production environments, CI/CD pipelines, and GitOps. | Quick testing, local experimentation, or generating initial YAML templates (`--dry-run=client -o yaml`). |
+
+**How They Work in Practice**
+
+- **Use `kubectl apply`** when managing infrastructure as code. If you modify a replica count or image tag in your YAML file and run `kubectl apply -f deployment.yaml`, Kubernetes calculates the difference and smoothly updates only what changed.
+- **Use `kubectl create`** when spinning up quick, one-off resources from the command line (such as `kubectl create namespace dev` or `kubectl create secret generic...`) or when you want to ensure you do not accidentally overwrite an existing object.
+
