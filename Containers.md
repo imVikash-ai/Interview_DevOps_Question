@@ -665,4 +665,3 @@ Here is how they compare across key workflows:
 - **Use `kubectl apply`** when managing infrastructure as code. If you modify a replica count or image tag in your YAML file and run `kubectl apply -f deployment.yaml`, Kubernetes calculates the difference and smoothly updates only what changed.
 - **Use `kubectl create`** when spinning up quick, one-off resources from the command line (such as `kubectl create namespace dev` or `kubectl create secret generic...`) or when you want to ensure you do not accidentally overwrite an existing object.
 
-
