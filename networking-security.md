@@ -1212,4 +1212,3 @@ While exact stage names vary by model, progression typically moves through clear
 
 A widely used benchmark is the OWASP DevSecOps Maturity Model (DSOMM), which breaks CI/CD and application security practices into progressive levels with concrete targets (such as tightening vulnerability fix windows as maturity increases).
 
-
